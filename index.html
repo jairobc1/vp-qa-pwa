@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1b365d" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>VP QA/QC PWA — Prototipo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>Válvulas del Pacífico S.A.</strong>
+      <span id="netBadge" class="badge">Verificando red...</span>
+    </div>
+    <button id="btnSync" type="button" class="btn-primary">Sincronizar SAP (Mock)</button>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>1. Orden y Trazabilidad (OIT / MTR)</h2>
+      <label for="equipSelect">Orden / Equipo</label>
+      <select id="equipSelect">
+        <option value="OIT-2026-20|MUTIBOWL|P-018|2026-07-11">OIT 2026-20 — Ensamble MUTIBOWL (Manómetro P-018, venc. 2026-07-11)</option>
+        <option value="OIT-2026-12|VP-MHI023-M-A-0139|N/A|2099-12-31">OIT 2026-12 — Mandrel Hanger VP-MHI023-M-A-0139</option>
+      </select>
+      <div id="mtrAlert" class="alert" role="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Control Dimensional y Dureza</h2>
+      <div class="grid">
+        <div>
+          <label for="hardness">Dureza medida (HBW) [255–311]</label>
+          <input id="hardness" type="number" step="1" value="260" />
+        </div>
+        <div>
+          <label for="dimA">Cota A [2.995–3.005]</label>
+          <input id="dimA" type="number" step="0.001" value="2.995" />
+        </div>
+        <div>
+          <label for="standOff1">Stand Off 1 (in) [0.192–0.442]</label>
+          <input id="standOff1" type="number" step="0.001" value="0.262" />
+        </div>
+      </div>
+      <div id="dimStatus" class="status" role="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Prueba Hidrostática (CC-R5-04)</h2>
+      <div class="grid">
+        <div>
+          <label for="pStart">Presión inicial (PSI)</label>
+          <input id="pStart" type="number" step="1" value="7598" />
+        </div>
+        <div>
+          <label for="pEnd">Presión final (PSI)</label>
+          <input id="pEnd" type="number" step="1" value="7529" />
+        </div>
+        <div>
+          <label for="holdMin">Tiempo sostenido (min)</label>
+          <input id="holdMin" type="number" step="1" value="3" />
+        </div>
+      </div>
+      <div id="hydroStatus" class="status" role="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>4. Firma y Cola Offline (IndexedDB)</h2>
+      <label for="inspector">Inspector QA/QC</label>
+      <input id="inspector" type="text" value="Martin Morillo" />
+      <label for="sigPad">Firma táctil / digital</label>
+      <canvas id="sigPad" width="520" height="140"></canvas>
+      <div class="actions">
+        <button id="btnClearSig" type="button" class="btn-secondary">Limpiar firma</button>
+        <button id="btnSaveOffline" type="button" class="btn-primary">Guardar en Cola Offline</button>
+        <button id="btnExportJson" type="button" class="btn-secondary">Exportar Quality Pack (JSON)</button>
+      </div>
+      <pre id="queueLog" class="log">[]</pre>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
