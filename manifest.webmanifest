@@ -1,0 +1,9 @@
+{
+  "name": "VP QA/QC PWA",
+  "short_name": "VP QA",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b365d",
+  "theme_color": "#1b365d"
+}
