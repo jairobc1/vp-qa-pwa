@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#1b365d" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>VP QA/QC PWA — Prototipo</title>
+  <title>VP QA/QC PWA — CC-R15-07 / CC-R5-04</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -17,67 +17,202 @@
     <button id="btnSync" type="button" class="btn-primary">Sincronizar SAP (Mock)</button>
   </header>
 
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="tab-dim">Control Dimensional (CC-R15-07)</button>
+    <button class="tab-btn" data-tab="tab-hydro">Prueba Hidrostática (CC-R5-04)</button>
+    <button class="tab-btn" data-tab="tab-sign">Firma y Cola Offline</button>
+  </nav>
+
   <main class="container">
-    <section class="card">
-      <h2>1. Orden y Trazabilidad (OIT / MTR)</h2>
-      <label for="equipSelect">Orden / Equipo</label>
-      <select id="equipSelect">
-        <option value="OIT-2026-20|MUTIBOWL|P-018|2026-07-11">OIT 2026-20 — Ensamble MUTIBOWL (Manómetro P-018, venc. 2026-07-11)</option>
-        <option value="OIT-2026-12|VP-MHI023-M-A-0139|N/A|2099-12-31">OIT 2026-12 — Mandrel Hanger VP-MHI023-M-A-0139</option>
-      </select>
-      <div id="mtrAlert" class="alert" role="status"></div>
-    </section>
+    <!-- TAB 1: CC-R15-07 -->
+    <section id="tab-dim" class="tab-panel active">
+      <div class="card">
+        <div class="doc-head">
+          <div>
+            <h2>REGISTRO DE CONTROL DIMENSIONAL Y DUREZA</h2>
+            <p class="muted"><strong>Equipo:</strong> Mandrel Hanger 11" x 3-1/2" EU x 3 BPV x 3-1/2" EU x ESP Universal x MCK</p>
+          </div>
+          <div class="doc-code">CC-R15-07</div>
+        </div>
+        <div class="grid-4">
+          <div><label>Serial Number</label><input id="cdSerial" value="VP-MHI023-M-A-0139" /></div>
+          <div><label>OIT</label><input id="cdOit" value="2026-12" /></div>
+          <div><label>Requerimiento Dureza</label><input value="255–311 HBW" readonly /></div>
+          <div><label>Fecha</label><input id="cdDate" type="date" value="2026-01-19" /></div>
+        </div>
 
-    <section class="card">
-      <h2>2. Control Dimensional y Dureza</h2>
-      <div class="grid">
-        <div>
-          <label for="hardness">Dureza medida (HBW) [255–311]</label>
-          <input id="hardness" type="number" step="1" value="260" />
+        <h3>Diagrama de Referencia (SECTION A-A — Mandrel Hanger)</h3>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 760 220" width="100%" height="220" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="760" height="220" fill="#f8fafc" stroke="#cbd5e1"/>
+            <!-- Cuerpo simplificado en corte -->
+            <path d="M90,65 L140,65 L140,45 L260,45 L260,55 L340,55 L340,40 L500,40 L500,55 L610,55 L610,70 L670,70 L670,150 L610,150 L610,165 L500,165 L500,180 L340,180 L340,165 L260,165 L260,175 L140,175 L140,155 L90,155 Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+            <!-- Canal central (bore) -->
+            <rect x="90" y="92" width="580" height="36" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+            <!-- Eje -->
+            <line x1="60" y1="110" x2="700" y2="110" stroke="#64748b" stroke-dasharray="8,4" stroke-width="1.2"/>
+            <!-- Cotas principales -->
+            <text x="115" y="34" font-size="11" fill="#0f172a" font-weight="bold">ØG (10.841–10.851)</text>
+            <line x1="140" y1="40" x2="140" y2="180" stroke="#dc2626" stroke-dasharray="3,3"/>
+            <text x="275" y="32" font-size="11" fill="#0f172a" font-weight="bold">A / B / C / D</text>
+            <text x="390" y="28" font-size="11" fill="#1e40af" font-weight="bold">U (12.48–12.52) · L (7.78–7.82)</text>
+            <text x="530" y="48" font-size="11" fill="#0f172a" font-weight="bold">AG / AJ / AO / AP / AR</text>
+            <text x="210" y="198" font-size="11" fill="#0f172a" font-weight="bold">STAND OFF 1 &amp; 2 (0.192–0.442 in)</text>
+            <text x="455" y="198" font-size="11" fill="#0f172a" font-weight="bold">BM (5.817–5.827) · BN (0.997–1.007) · BP (2.17–2.21)</text>
+            <text x="615" y="114" font-size="10" fill="#1e3a8a" font-weight="bold">3-1/2" EUE</text>
+            <text x="96" y="114" font-size="10" fill="#1e3a8a" font-weight="bold">BPV 3"</text>
+          </svg>
         </div>
-        <div>
-          <label for="dimA">Cota A [2.995–3.005]</label>
-          <input id="dimA" type="number" step="0.001" value="2.995" />
+
+        <div id="dimStatus" class="status"></div>
+
+        <h3>Todas las cotas del plano</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Ident.</th><th>Mín</th><th>Máx</th><th>Valor Medido</th><th>Estado</th></tr>
+            </thead>
+            <tbody id="dimTableBody"></tbody>
+          </table>
         </div>
-        <div>
-          <label for="standOff1">Stand Off 1 (in) [0.192–0.442]</label>
-          <input id="standOff1" type="number" step="0.001" value="0.262" />
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="subcard">
+            <h3>Dureza (ASTM E10 — 255 a 311 HBW)</h3>
+            <div class="grid-3">
+              <div><label>Diám. 01 (mm)</label><input id="hd1" type="number" step="0.01" value="0.94" /></div>
+              <div><label>Diám. 02 (mm)</label><input id="hd2" type="number" step="0.01" value="0.93" /></div>
+              <div><label>Dureza (HBW)</label><input id="hardness" type="number" step="1" value="260" /></div>
+            </div>
+            <p class="muted small">Indentador: 2,5 mm · Fuerza: 187,5 kgf · Tiempo: 10 s · Temp. Amb.: 19 °C</p>
+          </div>
+          <div class="subcard">
+            <h3>Detalles de Fabricación e Instrumentos</h3>
+            <div class="grid-2">
+              <label class="chk"><input type="checkbox" checked /> Biseles Int/Ext (OK)</label>
+              <label class="chk"><input type="checkbox" checked /> Acabados Int/Ext (OK)</label>
+              <label class="chk"><input type="checkbox" checked /> Área de sellos (OK)</label>
+              <label class="chk"><input type="checkbox" checked /> Roscas (OK)</label>
+            </div>
+            <p class="muted small">Calibrador: L078 · Micrómetro ID: L028 · Otros: L069, R019, R024, R043, R044 · Inspector: Martin Morillo</p>
+          </div>
         </div>
       </div>
-      <div id="dimStatus" class="status" role="status"></div>
     </section>
 
-    <section class="card">
-      <h2>3. Prueba Hidrostática (CC-R5-04)</h2>
-      <div class="grid">
-        <div>
-          <label for="pStart">Presión inicial (PSI)</label>
-          <input id="pStart" type="number" step="1" value="7598" />
+    <!-- TAB 2: CC-R5-04 -->
+    <section id="tab-hydro" class="tab-panel">
+      <div class="card">
+        <div class="doc-head">
+          <div>
+            <h2>REGISTRO PRUEBA HIDROSTÁTICA</h2>
+            <p class="muted"><strong>Descripción:</strong> ENSAMBLAJE · <strong>Procedimiento:</strong> CC - P11 · <strong>Fluido:</strong> Agua · <strong>Temp.:</strong> 20 °C</p>
+          </div>
+          <div class="doc-code">CC-R5-04</div>
         </div>
-        <div>
-          <label for="pEnd">Presión final (PSI)</label>
-          <input id="pEnd" type="number" step="1" value="7529" />
+
+        <div class="grid-4">
+          <div><label>OIT</label><input id="phOit" value="2026-20" /></div>
+          <div><label>Manómetro</label><input id="phGage" value="P-018" /></div>
+          <div><label>Calibración</label><input type="date" value="2025-07-11" readonly /></div>
+          <div><label>Vencimiento</label><input id="phExp" type="date" value="2026-07-11" readonly /></div>
         </div>
-        <div>
-          <label for="holdMin">Tiempo sostenido (min)</label>
-          <input id="holdMin" type="number" step="1" value="3" />
+        <div id="gageAlert" class="alert"></div>
+
+        <h3>Ciclos de Prueba (CC-R5-04)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ciclo</th>
+                <th>P1 Trabajo / Prueba (PSI)</th>
+                <th>P1 Inicio → Final (PSI)</th>
+                <th>Tiempo 1</th>
+                <th>P2 Trabajo / Prueba (PSI)</th>
+                <th>P2 Inicio → Final (PSI)</th>
+                <th>Tiempo 2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1</strong></td>
+                <td>5000 / 5000</td>
+                <td>
+                  <input id="c1p1Start" class="mini" type="number" value="5314" /> →
+                  <input id="c1p1End" class="mini" type="number" value="5275" />
+                </td>
+                <td>3 min</td>
+                <td>5000 / 5000</td>
+                <td>
+                  <input id="c1p2Start" class="mini" type="number" value="5471" /> →
+                  <input id="c1p2End" class="mini" type="number" value="5427" />
+                </td>
+                <td>3 min</td>
+              </tr>
+              <tr>
+                <td><strong>2</strong></td>
+                <td>5000 / 5000</td>
+                <td>
+                  <input id="c2p1Start" class="mini" type="number" value="5281" /> →
+                  <input id="c2p1End" class="mini" type="number" value="5233" />
+                </td>
+                <td>3 min</td>
+                <td>5000 / 5000</td>
+                <td>
+                  <input id="c2p2Start" class="mini" type="number" value="5450" /> →
+                  <input id="c2p2End" class="mini" type="number" value="5409" />
+                </td>
+                <td>3 min</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="subcard">
+            <h3>Gráfica 1: CASING-UPPER</h3>
+            <canvas id="chartCasing" width="520" height="240" class="chart-canvas"></canvas>
+            <div id="statCasing" class="status ok"></div>
+          </div>
+          <div class="subcard">
+            <h3>Gráfica 2: UPPER-BONNET</h3>
+            <canvas id="chartBonnet" width="520" height="240" class="chart-canvas"></canvas>
+            <div id="statBonnet" class="status ok"></div>
+          </div>
+        </div>
+
+        <h3>Reverso — Componentes del Ensamble</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Descripción</th><th>Número de Serie</th></tr></thead>
+            <tbody>
+              <tr><td>Casing Head Housing 13-3/8" Slip Lock x B 13-5/8" 5000PSI x C22 x Outlets 2" LP</td><td>VP-CHH025-A-0031</td></tr>
+              <tr><td>Upper Casing Spool B 13-5/8" 5000PSI x 13-5/8" 5000PSI x Outlets 2-1/16" 5000PSI</td><td>VP-MS009-A-0033</td></tr>
+              <tr><td>Tubing Bonnet for Tubing Head Adapter B 13-5/8" 5000PSI x B 3-1/8" 5000PSI x ESP Universal</td><td>VP-THA029-A-0138</td></tr>
+              <tr><td>Swiveling Flange for Tubing Head Adapter B 13-5/8" 5000PSI x B 3-1/8" 5000PSI x ESP Universal</td><td>VP-THA029-B-0138</td></tr>
+              <tr><td>Threaded Flange for Tubing Head Adapter B 13-5/8" 5000PSI x B 3-1/8" 5000PSI x ESP Universal</td><td>VP-THA029-C-0138</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small">Inspector QC (CC-R5-04): Erick Santiago Chicaiza Lema · Fecha: 2026-05-08 · Resultado: ACEPTABLE</p>
       </div>
-      <div id="hydroStatus" class="status" role="status"></div>
     </section>
 
-    <section class="card">
-      <h2>4. Firma y Cola Offline (IndexedDB)</h2>
-      <label for="inspector">Inspector QA/QC</label>
-      <input id="inspector" type="text" value="Martin Morillo" />
-      <label for="sigPad">Firma táctil / digital</label>
-      <canvas id="sigPad" width="520" height="140"></canvas>
-      <div class="actions">
-        <button id="btnClearSig" type="button" class="btn-secondary">Limpiar firma</button>
-        <button id="btnSaveOffline" type="button" class="btn-primary">Guardar en Cola Offline</button>
-        <button id="btnExportJson" type="button" class="btn-secondary">Exportar Quality Pack (JSON)</button>
+    <!-- TAB 3: FIRMA Y COLA OFFLINE -->
+    <section id="tab-sign" class="tab-panel">
+      <div class="card">
+        <h2>Firma y Cola Offline (IndexedDB)</h2>
+        <label for="inspector">Inspector QA/QC</label>
+        <input id="inspector" type="text" value="Martin Morillo" />
+        <label for="sigPad">Firma táctil / digital</label>
+        <canvas id="sigPad" width="520" height="140"></canvas>
+        <div class="actions">
+          <button id="btnClearSig" type="button" class="btn-secondary">Limpiar firma</button>
+          <button id="btnSaveOffline" type="button" class="btn-primary">Guardar en Cola Offline</button>
+          <button id="btnExportJson" type="button" class="btn-secondary">Exportar Quality Pack (JSON)</button>
+        </div>
+        <pre id="queueLog" class="log">[]</pre>
       </div>
-      <pre id="queueLog" class="log">[]</pre>
     </section>
   </main>
 
